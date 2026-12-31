@@ -9,7 +9,8 @@ The project combines **Pinecone** for document storage and semantic retrieval wi
 - Extracts text from an HR policy PDF.
 - Splits extracted text into smaller chunks.
 - Stores HR policy chunks in Pinecone.
-- Uses Pinecone integrated embeddings (`llama-text-embed-v2`) for semantic search.
+- Uses Pinecone integrated embeddings (`llama-text-embed-v2`) for sjbjb
+- emantic search.
 - Retrieves relevant policy content for an employee's question.
 - Uses the locally running Ollama model `llama3.2:3b` to generate an answer from the retrieved context.
 - Instructs the model not to invent policy details that are not present in the retrieved context.
