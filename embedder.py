@@ -1,36 +1,28 @@
-from openai import OpenAI
-from dotenv import load_dotenv
-import os
+
+from sentence_transformers import SentenceTransformer
 from typing import List
 
-# Load environment variables from .env file
-load_dotenv()   
-# Initialize OpenAI client
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-EMBEDDING_MODEL = "text-embedding-3-small"  # 1536-dimension vectors
+# Load local embedding model
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+
+model = SentenceTransformer(EMBEDDING_MODEL)
 
 
+# Generate embeddings for document chunks
 def embed_chunks(chunks: List[str]) -> List[List[float]]:
-    """Embeds chunks using OpenAI's embedding model."""
-    embeddings = []
-    for chunk in chunks:
-        response = client.embeddings.create(
-            input=chunk,
-            model=EMBEDDING_MODEL
-        )
-        embeddings.append(response.data[0].embedding)
 
-    return embeddings
-
-
-def embed_User_query(query: str) -> List[float]:
-    """Embeds a user query using OpenAI's embedding model."""
-    response = client.embeddings.create(
-        input=query,
-        model=EMBEDDING_MODEL
+    embeddings = model.encode(
+        chunks,
+        convert_to_numpy=True,
+        show_progress_bar=True
     )
-    return response.data[0].embedding
+
+    return embeddings.tolist()
 
 
+# Generate embedding for user query
+def embed_User_query(query: str) -> List[float]:
 
+    embedding = model.encode(query)
 
+    return embedding.tolist()

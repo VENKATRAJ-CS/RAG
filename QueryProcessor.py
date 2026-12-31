@@ -1,17 +1,37 @@
-from embedder import embed_User_query
+
 from vectorstore import search_in_pinecone
 from llm import query_llm_with_context
 
+
 def process_user_query(query: str):
 
-    # Embed the user's query to create a vector representation 
-    query_vector = embed_User_query(query)
-    # Search the vector DB to find top matching chunks related to the usr's question
-    matched_chunks = search_in_pinecone(query_vector)
-    # Send the user query and the search results (query + context) to the LLM for Generating response
-    generated_response = query_llm_with_context(query, matched_chunks)
+    print("\nSearching HR policy documents...")
+
+    # Retrieve relevant chunks from Pinecone
+    matched_chunks = search_in_pinecone(query)
+
+    if not matched_chunks:
+        print("No relevant HR policy information found.")
+        return
+
+    print("\nRelevant HR context retrieved!")
+
+    # Generate answer using retrieved context
+    generated_response = query_llm_with_context(
+        query,
+        matched_chunks
+    )
+
+    print("\nHR Assistant:")
     print(generated_response)
 
+
 if __name__ == "__main__":
-    user_query = "What is the work timing policy?"
+
+    #user_query = "What is the work timing policy?"
+    #user_query ="How many days of paid leave are allowed ?"
+    #user_query = "what is the employee attendance policy?"
+    #user_query = "what is the overtime policy?"
+    user_query = "what is capital of tamil nadu?
+
     process_user_query(user_query)

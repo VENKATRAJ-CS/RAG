@@ -1,23 +1,35 @@
-from openai import OpenAI
-from dotenv import load_dotenv
-import os
-
-load_dotenv()
-
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+import ollama
 
 def query_llm_with_context(query: str, context: str):
-    system_content = """You are a helpful assistant for answering user queries based on provided context. 
-    use the context to provide accurate and relevant answers. Do not make assumptions beyond the context provided.
-    If the context does not contain enough information to answer the query, 
-    let the user know that you cannot provide an answer based on the given context.
+
+    system_content = """
+    You are an HR Policy Assistant.
+
+    Answer employee questions using only the HR policy context provided.
+    Do not make assumptions or invent information.
+
+    If the answer is not available in the context,
+    clearly say that the information is not available
+    in the HR policy document.
     """
-    response = client.chat.completions.create(
-        model="gpt-3.5-turbo",
+
+    response = ollama.chat(
+        model="llama3.2:3b",
         messages=[
-            {"role": "system", "content": system_content},
-            {"role": "user", "content": f"Query: {query}\n\nContext:\n{context}"}
-        ],
-        temperature=0.4
+            {
+                "role": "system",
+                "content": system_content
+            },
+            {
+                "role": "user",
+                "content": f"""
+                Question: {query}
+
+                HR Policy Context:
+                {context}
+                """
+            }
+        ]
     )
-    return response.choices[0].message.content
+
+    return response["message"]["content"]
